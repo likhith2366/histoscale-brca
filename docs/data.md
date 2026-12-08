@@ -54,6 +54,9 @@ relative to repository root, and commands must run from that root.
 | valid_path | 0 for unknown supervision, positive for annotated pixels |
 | label | Class index for HER2 or an explicitly defined MIL task |
 | embedding_path | `.npy` tile-feature matrix for MIL |
+| context_path, context_factor | Registered wider-field crop and its physical field ratio |
+| tile_embedding_path | Single tile-vector `.npy` for foundation-conditioned segmentation |
+| specimen_id | Verified specimen identifier for IHC aggregation |
 | mpp_x, mpp_y | Physical scale, when verified |
 | sha256 | Source image checksum, recommended |
 

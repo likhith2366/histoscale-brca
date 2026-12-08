@@ -63,5 +63,9 @@ sbatch slurm/infer_array.sbatch
 
 Set array bounds and shard counts to the actual workload. Request only resources
 you have. WSI inference currently restarts the slide after failure; epoch training
-resume restores optimizer/scheduler but is not bitwise reproducible. Reuse neither
+resume restores optimizer/scheduler and per-rank random state at epoch boundaries;
+bitwise GPU reproducibility is not yet validated. Reuse neither
 partial inference outputs nor stale embeddings without validating their provenance.
+
+The [extended pipeline guide](extended_pipeline.md) documents the new preparation,
+context/fusion, nuclei slide inference, calibration, and reporting commands.

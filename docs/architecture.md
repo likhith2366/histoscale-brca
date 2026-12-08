@@ -40,14 +40,19 @@ Nuclei supervision requires an explicit validity mask for incomplete annotations
 The segmentation network has five encoder stages, four attention-gated decoder
 stages, and an optional low-resolution context branch. The default context is a
 downsampled view of the same field. A truly wider physical context requires a
-registered crop supplied to `forward`; the default training loader does not yet
-supply it. Tile-vector conditioning is implemented in the model, but requires an
-extended loader/training call before the foundation-fusion ablation can run.
+registered crop supplied through `context_path` and `context_factor` in the manifest.
+The loader and training/evaluation paths now accept these crops. Tile-vector
+conditioning accepts a `tile_embedding_path` for each image. Cached vectors require
+augmentation to be disabled so the vector corresponds to the actual input field.
+Use `tile_regions.py` to preserve the native resolution of large annotated ROIs.
 
 The nuclei reference is a distance-head network, not an implementation of HoVer-Net
 or StarDist. Watershed separates touching objects. Type labels are supervised only
-on known nuclei. Full-slide border merging and matched nucleus-type evaluation
-remain integration work; current nuclei evaluation is by completely annotated field.
+on known nuclei. Field evaluation includes type macro-F1 on IoU-matched objects;
+missed objects are accounted for separately by detection/PQ metrics. Slide inference
+uses one-to-one overlap matching, tracks ambiguous candidates, and preserves earlier
+pixel ownership in conflicts. This heuristic needs visual and quantitative border
+validation; it cannot guarantee that every biological nucleus has exactly one ID.
 
 MIL consumes `[tiles, features]` arrays, with one slide per batch. UNI uses a
 1024-dimensional vector; the original Virchow concatenates class token and mean
@@ -56,15 +61,19 @@ weights describe model aggregation and are not validated causal explanations.
 
 The HER2 CNN outputs four categories and uses an ordinal penalty alongside cross
 entropy. A patch prediction is not automatically a specimen score. Specimen
-aggregation needs verified specimen IDs and an independently evaluated protocol.
+aggregation uses an explicit mean-probability baseline and requires verified specimen
+IDs and consistent within-specimen labels. Temperature scaling is fitted only on
+validation exports and refuses patient overlap with test cases. Report calibration
+again after aggregation; patch calibration does not imply specimen calibration.
 
 ## Distributed execution
 
 One process per GPU uses DDP; training uses a distributed sampler. Validation is
 sharded without padding, evaluates the underlying module, and reduces loss totals.
 Checkpoint writes occur on rank zero. Current resume restores epoch, weights,
-optimizer and scheduler, but not each rank's random-number state; it is an epoch
-restart, not bitwise recovery. Whole-slide semantic inference partitions complete
+optimizer, scheduler, and each rank's Python/NumPy/PyTorch/CUDA random-number state.
+Resume checks the original world size and manifest hash. This supports epoch-boundary
+recovery; bitwise GPU determinism and mid-epoch restart are not guaranteed. Whole-slide semantic inference partitions complete
 slides through job arrays and uses disk-backed probability blending.
 
 The stitcher needs approximately `4 * (classes + 1) * width * height` bytes of

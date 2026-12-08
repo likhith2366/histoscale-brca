@@ -121,9 +121,11 @@ ID, epoch losses and checkpoints. Evaluation exports prediction records and hash
 The [experiment protocol](docs/experiments.md) specifies patient-clustered uncertainty,
 baseline comparisons, and consistent timing scopes.
 
-The [status matrix](docs/status.md) lists remaining integration work, including
-full NuCLS conversion, true wider-field context, full-slide nucleus deduplication,
-specimen-level IHC aggregation and external baseline comparisons. Dependency
+The [extended pipeline guide](docs/extended_pipeline.md) covers paired ROI tiling,
+registered wider-field context, cached foundation fusion, explicit nuclei annotation
+conversion, overlap reconciliation, specimen aggregation, temperature calibration,
+and HTML evidence reports. The [status matrix](docs/status.md) distinguishes written
+implementations from source-data curation and validation still required. Dependency
 ranges are supplied; a tested lockfile will be generated after environment validation.
 GitHub Actions is manual-only and does not execute on push.
 
