@@ -10,6 +10,8 @@ from histoscale.models import make_model
 from histoscale.qc import quality
 from histoscale.stitching import ProbabilityStitcher
 from histoscale.tiling import coordinates
+from histoscale.preprocessing import Preprocessor, flatten_white
+from histoscale.slide import read_context
 
 
 def main(args):
@@ -19,6 +21,10 @@ def main(args):
     config = state["config"]
     if config["task"] != "segmentation":
         raise ValueError("This command produces semantic masks only")
+    if config["model"].get("embedding_dim", 0):
+        raise ValueError("Foundation-conditioned WSI inference requires per-tile encoder integration; use patch evaluation")
+    preprocess = Preprocessor(config.get("preprocessing"), "HE")
+    wider = config.get("context_input") == "wider_field"
     output = Path(args.output)
     if output.exists() and any(output.iterdir()):
         raise FileExistsError("Use an empty output directory to protect prior artifacts")
@@ -34,14 +40,21 @@ def main(args):
         stitcher = ProbabilityStitcher(output, width, height, config["model"]["classes"])
         with torch.inference_mode():
             for x, y, w, h in coordinates(width, height, args.tile_size, args.overlap):
-                image = slide.read_region((round(x*downsample), round(y*downsample)), args.level, (w, h)).convert("RGB")
+                image = flatten_white(slide.read_region((round(x*downsample), round(y*downsample)), args.level, (w, h)))
                 rgb = np.array(image)
                 if not quality(rgb)["accepted"]:
                     rejected += 1
                     continue
+                rgb = preprocess(rgb)
                 padded = np.pad(rgb, ((0, args.tile_size-h), (0, args.tile_size-w), (0, 0)), constant_values=255)
                 tensor = torch.from_numpy(padded).permute(2, 0, 1).float()[None].to(args.device)/255
-                probability = model(tensor).softmax(1)[0, :, :h, :w].cpu().numpy()
+                kwargs = {}
+                if wider:
+                    context = read_context(slide, x, y, args.tile_size, args.tile_size, args.level,
+                                           config["context_factor"], args.tile_size)
+                    context_rgb = preprocess(np.array(context))
+                    kwargs["context"] = torch.from_numpy(context_rgb).permute(2, 0, 1).float()[None].to(args.device)/255
+                probability = model(tensor, **kwargs).softmax(1)[0, :, :h, :w].cpu().numpy()
                 stitcher.add(x, y, probability)
                 accepted += 1
         stitcher.finish(output/"semantic_mask.npy")

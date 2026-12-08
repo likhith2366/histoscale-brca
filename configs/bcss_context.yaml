@@ -1,0 +1,18 @@
+task: segmentation
+manifest: data/processed/bcss_context/manifest.csv
+output_dir: runs/bcss_wider_context
+seed: 42
+size: 256
+batch_size: 8
+workers: 4
+epochs: 50
+lr: 0.0001
+amp: bf16
+context_input: wider_field
+context_factor: 2.0
+model:
+  classes: 22
+  base: 32
+  context: true
+  attention: true
+  embedding_dim: 0

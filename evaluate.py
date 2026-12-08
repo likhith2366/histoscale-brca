@@ -4,7 +4,7 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader
 from histoscale.checkpoint import restore
-from histoscale.engine import build_dataset
+from histoscale.engine import build_dataset, forward, to_device
 from histoscale.io import atomic_json, sha256
 from histoscale.manifest import read_manifest
 from histoscale.metrics import classification_scores, confusion_pixels, tissue_scores
@@ -29,8 +29,11 @@ def main(args):
     labels, probabilities, predictions = [], [], []
     with torch.inference_mode():
         for i, (images, target) in enumerate(loader):
-            output = model(images.to(args.device))
-            record = {"patient_id": str(frame.iloc[i].patient_id), "slide_id": str(frame.iloc[i].slide_id)}
+            output = forward(model, to_device(images, args.device))
+            record = {"dataset": str(frame.iloc[i].dataset), "image_path": str(frame.iloc[i].image_path),
+                      "patient_id": str(frame.iloc[i].patient_id), "slide_id": str(frame.iloc[i].slide_id)}
+            if "specimen_id" in frame:
+                record["specimen_id"] = str(frame.iloc[i].specimen_id)
             if config["task"] == "segmentation":
                 cm = confusion_pixels(output.argmax(1).cpu().numpy(), target.numpy(), classes)
                 matrix += cm
@@ -38,7 +41,7 @@ def main(args):
             else:
                 probability = output.softmax(-1)[0].cpu().numpy()
                 labels.append(int(target[0])); probabilities.append(probability)
-                record.update(label=labels[-1], probabilities=probability.tolist())
+                record.update(label=labels[-1], probabilities=probability.tolist(), logits=output[0].cpu().tolist())
             predictions.append(record)
     metrics = tissue_scores(matrix) if config["task"] == "segmentation" else classification_scores(labels, probabilities, config["task"] == "her2")
     atomic_json(args.output, {"metrics": metrics, "predictions": predictions,

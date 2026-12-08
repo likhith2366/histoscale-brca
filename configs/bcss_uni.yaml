@@ -1,0 +1,17 @@
+task: segmentation
+manifest: data/manifests/bcss_uni.csv
+output_dir: runs/bcss_uni_fusion
+seed: 42
+size: 256
+batch_size: 8
+workers: 4
+epochs: 50
+lr: 0.0001
+amp: bf16
+augment: false
+model:
+  classes: 22
+  base: 32
+  context: true
+  attention: true
+  embedding_dim: 1024

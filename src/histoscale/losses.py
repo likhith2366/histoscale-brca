@@ -6,7 +6,9 @@ def segmentation_loss(logits, target, ignore_index=0, weights=None):
     valid = target != ignore_index
     if not valid.any():
         return logits.sum() * 0
-    ce = F.cross_entropy(logits, target, ignore_index=ignore_index, weight=weights)
+    pixel_loss = F.cross_entropy(logits, target, ignore_index=ignore_index, weight=weights, reduction="none")
+    denominator_ce = valid.sum() if weights is None else weights[target[valid]].sum()
+    ce = pixel_loss.sum() / denominator_ce.clamp_min(1e-8)
     probability = logits.softmax(dim=1) * valid[:, None]
     truth = F.one_hot(target.masked_fill(~valid, 0), logits.shape[1]).permute(0, 3, 1, 2)
     truth = truth * valid[:, None]
