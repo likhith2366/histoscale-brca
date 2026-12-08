@@ -1,0 +1,6 @@
+experiment,task,metric,baseline,measured,cohort_manifest_sha256,checkpoint_sha256,evaluation_artifact,timing_scope,status
+A1,segmentation,macro_dice,,,,,,,not_run
+A5,nuclei,pq,,,,,,,not_run
+A6,mil,auroc,,,,,,,not_run
+A7,her2,exact_agreement,,,,,,,not_run
+S2,hpc,strong_scaling_speedup,,,,,,training_plus_validation,not_run
