@@ -1,0 +1,18 @@
+{
+  "record_date": "2026-12-07",
+  "her2_ihc_40x": {
+    "source": "https://zenodo.org/records/15179608",
+    "status": "both_archives_downloaded_and_source_md5_verified",
+    "extracted": false,
+    "files": [
+      {"path": "data/raw/her2-ihc-40x-patch.zip", "bytes": 1654777623, "md5": "c05d1e73335912cbdd8e46e349d5ec72"},
+      {"path": "data/raw/her2-ihc-40x-wsi.zip", "bytes": 1508324752, "md5": "b34b004628283e41b6f2fc9df1f64f0c"}
+    ]
+  },
+  "bcss": {"status": "metadata_and_two_paired_samples_only", "full_collection_downloaded": false},
+  "nucls": {"status": "two_paired_samples_only", "full_collection_downloaded": false},
+  "tcga_brca": {"status": "cohort_not_selected"},
+  "warwick_her2": {"status": "access_not_configured"},
+  "foundation_weights": {"status": "not_downloaded_requires_approved_access"},
+  "runtime_validation": "not_run_per_user_request"
+}

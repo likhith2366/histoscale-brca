@@ -1,0 +1,58 @@
+[
+    {
+        "path":  "data\\raw\\samples\\nucls_rgb\\TCGA-A1-A0SP-DX1_id-5ea4095addda5f8398977ebc_left-7053_top-53967_bottom-54231_right-7311.png",
+        "url":  "https://drive.google.com/uc?export=download\u0026id=1a92966E4djP9b0w_-INANsSZQzPBx9qM",
+        "bytes":  155353,
+        "sha256":  "ea5c8f62696440df543cc71681c1cef0ee1b814a7f8106d5b33085c555f68c6f",
+        "subset":  "first two listed files; not full dataset"
+    },
+    {
+        "path":  "data\\raw\\samples\\nucls_rgb\\TCGA-A1-A0SP-DX1_id-5ea4095addda5f8398977ebc_left-7807_top-53960_bottom-54248_right-8089.png",
+        "url":  "https://drive.google.com/uc?export=download\u0026id=1fn1LrIcGPOGMc0R8b4Ykmp3DLeh7XW3y",
+        "bytes":  203073,
+        "sha256":  "4c4274c8ad718030ee40358dad0454a128aef027e68452ed66eb53885ad7acc5",
+        "subset":  "first two listed files; not full dataset"
+    },
+    {
+        "path":  "data\\raw\\samples\\nucls_mask\\TCGA-A1-A0SP-DX1_id-5ea4095addda5f8398977ebc_left-7053_top-53967_bottom-54231_right-7311.png",
+        "url":  "https://drive.google.com/uc?export=download\u0026id=1tKNsVY-TI14m87vDFxTwTqZPxEFvwbjC",
+        "bytes":  1757,
+        "sha256":  "fb5861dc9b7100369395435edfdcbbb44bfd5cc41b644efebac6d7ed9c5125d1",
+        "subset":  "first two listed files; not full dataset"
+    },
+    {
+        "path":  "data\\raw\\samples\\nucls_mask\\TCGA-A1-A0SP-DX1_id-5ea4095addda5f8398977ebc_left-7807_top-53960_bottom-54248_right-8089.png",
+        "url":  "https://drive.google.com/uc?export=download\u0026id=1-nmUc9cbF9SHIMszphH9LE17y9U6aPHc",
+        "bytes":  5254,
+        "sha256":  "9767d1696b612099d443514db5ed8c673345f7ee7c8b636e68c46c8dd56408ae",
+        "subset":  "first two listed files; not full dataset"
+    },
+    {
+        "path":  "data\\raw\\samples\\bcss_rgb\\TCGA-A1-A0SK-DX1_xmin45749_ymin25055_MPP-0.2500.png",
+        "url":  "https://drive.google.com/uc?export=download\u0026id=1dxaGPJTMlCkgSjDP6pVdxkk8w08hrFiq",
+        "bytes":  15708933,
+        "sha256":  "bc004f6d3855f00c58675e63e427b952735321967216be06fade03599767d68e",
+        "subset":  "first two listed files; not full dataset"
+    },
+    {
+        "path":  "data\\raw\\samples\\bcss_rgb\\TCGA-A1-A0SP-DX1_xmin6798_ymin53719_MPP-0.2500.png",
+        "url":  "https://drive.google.com/uc?export=download\u0026id=1kGCbJaUGPmCl8HSjUcKzYyBZYVqgQiof",
+        "bytes":  27877738,
+        "sha256":  "58c68fc26585cbd29fc8e34c19c02f0f89c1fe3771c8097320a72598ba4320f8",
+        "subset":  "first two listed files; not full dataset"
+    },
+    {
+        "path":  "data\\raw\\samples\\bcss_masks\\TCGA-A1-A0SK-DX1_xmin45749_ymin25055_MPP-0.2500.png",
+        "url":  "https://drive.google.com/uc?export=download\u0026id=1XKOuTTm7Jx77Htgza6iQjfnYVNlyqyDB",
+        "bytes":  79774,
+        "sha256":  "ad3b8c998323c6ed10c7abda1d43aa824cc02d3afdebeb465b0f0e042266c6db",
+        "subset":  "first two listed files; not full dataset"
+    },
+    {
+        "path":  "data\\raw\\samples\\bcss_masks\\TCGA-A1-A0SP-DX1_xmin6798_ymin53719_MPP-0.2500.png",
+        "url":  "https://drive.google.com/uc?export=download\u0026id=1Z8bpYbldTiOY_3nCFJs-lY5KBD7KisVA",
+        "bytes":  74490,
+        "sha256":  "05940f74ea7be9906da54ae951c4364b31d115dbbf22a2576b566975ab4f7fd1",
+        "subset":  "first two listed files; not full dataset"
+    }
+]

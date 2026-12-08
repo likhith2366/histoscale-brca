@@ -20,3 +20,4 @@ dist/
 *.docx
 *.partial
 !data/raw/.gitkeep
+data/sources/*.html
