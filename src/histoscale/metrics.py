@@ -29,7 +29,10 @@ def tissue_scores(matrix, ignore_index=0):
 
 
 def classification_scores(labels, probabilities, ordinal=False):
-    labels, probabilities = np.asarray(labels), np.asarray(probabilities)
+    from .aggregation import validate_probabilities
+    labels, probabilities = np.asarray(labels), validate_probabilities(probabilities)
+    if len(labels) != len(probabilities) or not np.issubdtype(labels.dtype, np.integer) or (labels < 0).any() or (labels >= probabilities.shape[1]).any():
+        raise ValueError("Labels must be valid integer classes aligned with probabilities")
     prediction, classes = probabilities.argmax(1), probabilities.shape[1]
     result = {"accuracy": float(np.mean(labels == prediction)),
               "macro_f1": float(f1_score(labels, prediction, labels=list(range(classes)), average="macro", zero_division=0)),
@@ -38,6 +41,8 @@ def classification_scores(labels, probabilities, ordinal=False):
         result["auroc"] = float(roc_auc_score(labels, probabilities[:, 1]) if classes == 2 else
                                 roc_auc_score(labels, probabilities, multi_class="ovr", labels=list(range(classes))))
     except ValueError:
+        result["auroc"] = None
+    if result["auroc"] is not None and not np.isfinite(result["auroc"]):
         result["auroc"] = None
     if ordinal:
         kappa = cohen_kappa_score(labels, prediction, labels=list(range(classes)), weights="quadratic")
@@ -50,16 +55,8 @@ def panoptic_quality(truth, prediction, threshold=0.5):
         raise ValueError("Unique matching protocol requires threshold >= 0.5, using strict >")
     truth_ids = np.unique(truth); truth_ids = truth_ids[truth_ids != 0]
     pred_ids = np.unique(prediction); pred_ids = pred_ids[pred_ids != 0]
-    matches = []
-    for tid in truth_ids:
-        mask = truth == tid
-        for pid in np.unique(prediction[mask]):
-            if pid == 0:
-                continue
-            other = prediction == pid
-            iou = np.sum(mask & other) / np.sum(mask | other)
-            if iou > threshold:
-                matches.append(float(iou))
+    from .instance_metrics import instance_matches
+    matches = [item[2] for item in instance_matches(truth, prediction, threshold)]
     tp = len(matches); fp = len(pred_ids)-tp; fn = len(truth_ids)-tp
     denominator = tp + 0.5*fp + 0.5*fn
     return {"pq": sum(matches)/denominator if denominator else None,

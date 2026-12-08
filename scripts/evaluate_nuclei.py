@@ -9,6 +9,7 @@ from histoscale.manifest import read_manifest
 from histoscale.metrics import panoptic_quality
 from histoscale.models import make_model
 from histoscale.nuclei import separate
+from histoscale.instance_metrics import matched_types
 
 
 def main(args):
@@ -29,6 +30,8 @@ def main(args):
                 truth = np.array(image, dtype=np.int32)
             with Image.open(row.valid_path) as image:
                 valid = np.array(image) > 0
+            if valid.shape != truth.shape:
+                raise ValueError("Validity and instance masks have different geometry")
             # Partial annotations do not define all negatives needed for instance PQ.
             if not valid.all():
                 raise ValueError("Instance PQ requires a fully annotated evaluation field; curate a complete ROI")
@@ -39,10 +42,21 @@ def main(args):
             fg = F.interpolate(result["foreground"], size=truth.shape, mode="bilinear", align_corners=False).sigmoid()[0, 0].cpu().numpy()
             distance = F.interpolate(result["distance"], size=truth.shape, mode="bilinear", align_corners=False)[0, 0].cpu().numpy()
             prediction = separate(fg, distance)
+            with Image.open(row.type_path) as image:
+                true_types = np.array(image, dtype=np.int32)
+            if true_types.shape != truth.shape:
+                raise ValueError("Type and instance masks have different geometry")
+            type_probabilities = F.interpolate(result["types"], size=truth.shape, mode="bilinear", align_corners=False).softmax(1)[0].cpu().numpy()
             records.append({"patient_id": row.patient_id, "slide_id": row.slide_id,
-                            **panoptic_quality(truth, prediction)})
+                            **panoptic_quality(truth, prediction),
+                            **matched_types(truth, prediction, true_types, type_probabilities, config["model"]["types"])})
     valid_pq = [r["pq"] for r in records if r["pq"] is not None]
-    atomic_json(args.output, {"fields": records, "mean_field_pq": float(np.mean(valid_pq)) if valid_pq else None,
+    from sklearn.metrics import f1_score
+    all_labels = [value for record in records for value in record["true_types"]]
+    all_predictions = [value for record in records for value in record["predicted_types"]]
+    type_f1 = float(f1_score(all_labels, all_predictions, labels=list(range(config["model"]["types"])), average="macro", zero_division=0)) if all_labels else None
+    atomic_json(args.output, {"task": "nuclei", "unit": "annotated_field", "fields": records, "mean_field_pq": float(np.mean(valid_pq)) if valid_pq else None,
+                "matched_type_macro_f1": type_f1, "typed_matched_count": len(all_labels),
                 "count_mae": float(np.mean([r["count_absolute_error"] for r in records])),
                 "checkpoint_sha256": sha256(args.checkpoint), "manifest_sha256": sha256(args.manifest),
                 "matching": "strict IoU > 0.5", "split": args.split})
