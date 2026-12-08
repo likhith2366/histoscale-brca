@@ -1,0 +1,13 @@
+task: nuclei
+manifest: data/manifests/nucls.csv
+output_dir: runs/nucls_distance
+seed: 42
+size: 256
+batch_size: 8
+workers: 4
+epochs: 50
+lr: 0.0001
+amp: bf16
+model:
+  types: 4
+  base: 32

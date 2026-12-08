@@ -1,0 +1,17 @@
+# Experimental plan, not measured results. Copy concrete configs per run.
+seeds: [42, 123, 2026]
+experiments:
+  A1: {comparison: "plain U-Net vs attention U-Net vs external nnU-Net", task: segmentation}
+  A2: {comparison: "raw H&E vs train-reference Macenko vs color augmentation", task: segmentation}
+  A3: {comparison: "no context vs same-field low-resolution context vs registered wider field", task: segmentation}
+  A4: {comparison: "no foundation vector vs frozen UNI vs frozen Virchow", task: segmentation}
+  A5: {comparison: "distance-head nuclei vs external HoVer-Net or StarDist", task: nuclei}
+  A6: {comparison: "mean pooling vs gated attention; UNI vs Virchow", task: mil}
+  A7: {comparison: "CNN HER2 baseline vs external ResNet baseline", task: her2}
+  A8: {comparison: "stain stress and site-held-out evaluation", task: robustness}
+systems:
+  cpu_workers: [1, 4, 8, 16]
+  gpu_counts: [1, 2, 4]
+  repetitions: 3
+  strong_scaling: "Keep global batch and total samples fixed"
+  weak_scaling: "Keep batch per GPU fixed; record changing total work"

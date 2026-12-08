@@ -1,0 +1,15 @@
+task: mil
+manifest: data/manifests/mil.csv
+output_dir: runs/mil_uni
+seed: 42
+batch_size: 1
+workers: 0
+epochs: 30
+lr: 0.0001
+amp: bf16
+max_tiles: 4096
+model:
+  classes: 2
+  embedding_dim: 1024
+  hidden: 256
+  pooling: attention
